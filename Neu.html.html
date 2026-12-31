@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stachellingo">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Stachellingo</title>
+<style>
+:root{--bg:#ffffff;--card:#fff;--text:#1d1d1f;--sec:#6e6e73;--sep:rgba(60,60,67,.14);--blue:#007aff;--green:#1a8f45;--red:#d93025;--fill:#e9e9ee;--r:18px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-appearance:none;appearance:none}
+/* Kopfzeile */
+header{position:sticky;top:0;z-index:5;padding:calc(var(--sat) + 10px) 16px 10px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+.kopf{display:flex;align-items:center;gap:10px;max-width:820px;margin:0 auto}
+.kopf h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;margin-right:auto}
+.kreis{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.04);display:grid;place-items:center;font-size:19px;flex:none}
+.kreis.aktiv{background:#1d1d1f;color:#fff}
+.kreis.an{background:var(--blue);color:#fff}
+.kreis svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.modusbanner{max-width:820px;margin:8px auto 0;font-size:13px;text-align:center;color:var(--blue);font-weight:600}
+/* Suche & Filter */
+main{max-width:820px;margin:0 auto;padding:4px 16px calc(96px + var(--sab))}
+.suchfeld{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:12px;padding:9px 10px;font-size:16px}
+.suchfeld input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px}
+.suchfeld svg{width:17px;height:17px;stroke:var(--sec);fill:none;stroke-width:2.2;stroke-linecap:round;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:999px;background:var(--card);font-size:14px;font-weight:500;box-shadow:0 0 0 .5px rgba(0,0,0,.08);white-space:nowrap}
+.chip.an{background:#1d1d1f;color:#fff}
+.leiste{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 10px;color:var(--sec);font-size:13px}
+/* 2-Spalten-Raster */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.karte{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.04);text-align:left;display:block;width:100%}
+.thumb{aspect-ratio:63/88;background:#fff;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06);position:relative;display:grid;place-items:center}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.thumb .leer{font-size:11px;color:var(--sec);font-weight:600;letter-spacing:.04em}
+.thumb .keine{font-size:34px;opacity:.25}
+.badge{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:600}
+.badge.grad{background:#1d1d1f;color:#fff}
+.info{padding:10px 11px 12px}
+.name{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.sub{font-size:12.5px;color:var(--sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preise{margin-top:8px;display:flex;flex-direction:column;gap:1px}
+.karte{margin-bottom:10px}
+.cmlink{display:block;padding:0 11px 12px;font-size:12.5px;text-decoration:none;color:var(--blue);font-weight:600;line-height:1.3}
+.cmlink:active{opacity:.55}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.zeile span{color:var(--sec)}.zeile b{font-weight:600;font-variant-numeric:tabular-nums}
+.preise .verkauf b{color:var(--blue)}
+.leerzustand{text-align:center;padding:64px 20px;color:var(--sec)}
+.leerzustand b{display:block;color:var(--text);font-size:20px;margin-bottom:6px}
+/* Schwebender Neu-Knopf */
+.fab{position:fixed;right:18px;bottom:calc(18px + var(--sab));width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;font-weight:300;line-height:1;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,122,255,.4);z-index:6}
+/* Detailansicht (Vollbild) */
+.detail{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+.detail.offen{display:block}
+.detail .kopfleiste{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--sat) + 8px) 16px 8px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.pill{padding:8px 15px;border-radius:999px;background:var(--card);font-size:15px;font-weight:500;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+.pill.blue{color:var(--blue)}
+.galerie{position:relative;margin:4px 16px;background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);aspect-ratio:1/1.08;display:grid;place-items:center;touch-action:pan-y}
+.galerie img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;will-change:transform}
+.galerie .weg{color:var(--sec);font-size:15px;text-align:center;line-height:1.6}
+.seg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;background:rgba(118,118,128,.2);border-radius:10px;padding:2px;z-index:1}
+.seg button{padding:6px 18px;border-radius:8px;font-size:13px;font-weight:600;color:var(--text)}
+.seg button.an{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button:disabled{opacity:.35}
+.zoomhinweis{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--sec);z-index:1}
+.detail .inhalt{padding:18px 20px calc(40px + var(--sab))}
+.detail h2{font-size:24px;letter-spacing:-.02em;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tag{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--fill);font-weight:500}
+.tag.grad{background:#1d1d1f;color:#fff}
+.gruppe{background:var(--card);border-radius:var(--r);margin-top:16px;box-shadow:0 0 0 .5px rgba(0,0,0,.08);overflow:hidden}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;min-height:50px;gap:12px}
+.prow + .prow{border-top:.5px solid var(--sep)}
+.prow span{color:var(--sec);font-size:15px}.prow b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.prow .gross{font-size:22px;color:var(--blue)}
+.prow.maskiert b{color:var(--sec);letter-spacing:.12em}
+.prow a{color:var(--blue);text-decoration:none;font-weight:600}
+.aktionen{display:flex;gap:10px;margin-top:18px}
+.knopf{flex:1;text-align:center;padding:14px;border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+.knopf.blau{background:var(--blue);color:#fff;box-shadow:none}
+.knopf.rot{color:var(--red)}
+/* Formular (Vollbild-Sheet) */
+.formular{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;display:none}
+.formular.offen{display:block}
+.formkopf{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--sat) + 8px) 16px 8px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.formkopf h2{margin:0;font-size:17px;text-align:center;flex:1}
+.formkopf .links{width:64px}.formkopf .rechts{width:64px;text-align:right;color:var(--blue);font-weight:600}
+form{max-width:560px;margin:0 auto;padding:8px 16px calc(40px + var(--sab))}
+.formgruppe{background:var(--card);border-radius:var(--r);margin-bottom:16px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.08)}
+.frow{display:flex;align-items:center;padding:11px 16px;min-height:48px;gap:12px}
+.frow + .frow{border-top:.5px solid var(--sep)}
+.frow label{flex:none;width:110px;font-size:15px;color:var(--sec)}
+.frow input,.frow select{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;text-align:right;padding:0;height:26px;min-height:0}
+.frow select{direction:rtl}
+.frow input[type=number]{-moz-appearance:textfield}.frow input::-webkit-inner-spin-button{-webkit-appearance:none}
+.frow input::placeholder{color:#b5b5ba}
+.sektitel{font-size:13px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em;margin:4px 16px 8px}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.foto{position:relative;background:var(--card);border-radius:var(--r);aspect-ratio:63/88;overflow:hidden;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.foto img{width:100%;height:100%;object-fit:contain}
+.foto label, .foto button.fotoknopf{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sec);font-size:14px;line-height:1.5;padding:12px}
+.foto img + .wechsel{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px}
+.wechsel button{flex:1;padding:7px;border-radius:10px;background:rgba(255,255,255,.92);font-size:12.5px;font-weight:600}
+.wechsel .rot{color:var(--red)}
+.hinweis{font-size:13px;color:var(--sec);margin:-6px 4px 10px;line-height:1.45}
+.werkzeug{max-width:560px;margin:0 auto;padding:0 16px}
+.gefahrblau{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:calc(28px + var(--sab));transform:translateX(-50%) translateY(20px);background:#1d1d1f;color:#fff;padding:10px 18px;border-radius:999px;font-size:14.5px;font-weight:500;opacity:0;transition:all .25s;z-index:50;pointer-events:none;max-width:88vw;text-align:center}
+#toast.an{opacity:1;transform:translateX(-50%) translateY(0)}
+.visuell{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="kopf">
+    <h1>Stachellingo</h1>
+    <button id="kunde" class="kreis" aria-pressed="false" aria-label="Kundenmodus: Einkaufspreise ausblenden" title="Kundenmodus">*</button>
+    <button id="sichern" class="kreis" aria-label="Sammlung sichern und wiederherstellen" title="Sichern">
+      <svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+    </button>
+    <button id="neu" class="kreis an" aria-label="Karte hinzufügen">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div id="banner" class="modusbanner" hidden>Kundenmodus · Einkaufspreise ausgeblendet</div>
+</header>
+
+<main>
+  <div class="suchfeld">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="suche" type="search" placeholder="Name, Set, Nummer suchen" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div class="chips" id="spielchips" aria-label="Spiel"></div>
+  <div class="chips" id="filterchips" aria-label="Weitere Filter"></div>
+  <div class="leiste"><span id="anzahl"></span><span id="summe"></span></div>
+  <div class="grid" id="grid"></div>
+  <div id="leer" class="leerzustand" hidden></div>
+</main>
+
+<section class="detail" id="detail" aria-modal="true" role="dialog"></section>
+<section class="formular" id="formular" aria-modal="true" role="dialog"></section>
+<section class="formular" id="backup" aria-modal="true" role="dialog"></section>
+
+<input id="fotoDatei" type="file" accept="image/*" class="visuell" tabindex="-1" aria-hidden="true">
+<input id="backupDatei" type="file" accept="application/json,.json" class="visuell" tabindex="-1" aria-hidden="true">
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const SPIELE=['Pokémon','One Piece','Sonstiges'];
+const SPRACHEN=['Deutsch','Englisch','Japanisch','Sonstige'];
+const ZUSTAENDE=['Mint','Near Mint','Excellent','Good','Light Played','Played','Poor'];
+const FIRMEN=['PSA','CGC','BGS'];
+const NOTEN=['10','9.5','9','8.5','8','7.5','7','6.5','6'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- IndexedDB ---------- */
+let DB;
+function db(){return new Promise((ok,nein)=>{const r=indexedDB.open('meine-karten',1);
+ r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('karten',{keyPath:'id'});d.createObjectStore('fotos');d.createObjectStore('einstellungen')};
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>nein(r.error||new Error('Datenbank nicht verfügbar'))})}
+function anfrage(r){return new Promise((ok,nein)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>nein(r.error)})}
+async function alleKarten(){return anfrage(db().then(d=>d.transaction('karten').objectStore('karten').getAll()))}
+async function karteSpeichern(k){const d=await db();return anfrage(d.transaction('karten','readwrite').objectStore('karten').put(k))}
+async function karteLoeschen(id){const d=await db();const t=d.transaction(['karten','fotos'],'readwrite');t.objectStore('karten').delete(id);t.objectStore('fotos').delete('v-' + id);t.objectStore('fotos').delete('r-' + id);return fertig(t)}
+async function fotoSpeichern(schluessel,blob){const d=await db();return anfrage(d.transaction('fotos','readwrite').objectStore('fotos').put(blob,schluessel))}
+async function fotoHolen(schluessel){const d=await db();return anfrage(d.transaction('fotos').objectStore('fotos').get(schluessel))}
+async function einstellungHolen(name){const d=await db();return anfrage(d.transaction('einstellungen').objectStore('einstellungen').get(name))}
+async function einstellungSetzen(name,wert){const d=await db();return anfrage(d.transaction('einstellungen','readwrite').objectStore('einstellungen').put(wert,name))}
+function fertig(t){return new Promise((ok,nein)=>{t.oncomplete=()=>ok();t.onerror=()=>nein(t.error);t.onabort=()=>nein(t.error||new Error('abgebrochen'))})}
+
+/* ---------- Zustand ---------- */
+let KARTEN=[];
+let kunde=false;
+let spielFilter='Alle';
+let weit='';
+let urlCache={};
+const fotoUrls=new Map();
+
+/* ---------- Hilfen ---------- */
+const eur=n=>n==null||isNaN(n)?'–':new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(n);
+function zahlLesen(t){t=String(t||'').replace(/[\s€]/g,'');if(!t)return null;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=Number(t);return isFinite(n)&&n>=0?Math.round(n*100)/100:null}
+function begriff(k){
+  if(k.art==='Grad')return [k.firma,k.note].filter(Boolean).join(' ')||'Gegradet';
+  const z=k.zustand||'';return {Mint:'MT',Excellent:'EX',Good:'GD','Light Played':'LP',Played:'PL',Poor:'PO','Near Mint':'NM'}[z]||z.replace(/\b(\w)\w+/g,'$1');
+}
+function gradText(k){return k.art==='Grad'?([k.firma,k.note].filter(Boolean).join(' ')||'Gegradet'):(k.zustand||'RAW')}
+function spielKuerzel(s){return {'Pokémon':'Pokémon','One Piece':'One Piece','Sonstiges':'Sonstiges'}[s]||s}
+function toast(text){const t=$('#toast');t.textContent=text;t.classList.add('an');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('an'),2200)}
+
+/* ---------- Fotos einlesen: verkleinern + drehen nach EXIF ---------- */
+async function orientierung(blob){
+  try{const b=await blob.slice(0,131072).arrayBuffer();const v=new DataView(b);if(v.getUint16(0)!==0xFFD8)return 1;
+    let o=2;while(o+4<b.byteLength){const m=v.getUint16(o);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10;const le=v.getUint16(t)===0x4949;const g=off=>v.getUint16(t+off,le);if(g(2)!==0x2A)return 1;const ifd=g(4);const n=g(ifd);for(let i=0;i<n;i++){const e=ifd+2+i*12;if(g(e)===0x0112)return g(e+8)}}if(m>=0xFFC0||m===0xFFDA)break;o+=2+v.getUint16(o+2)} }catch(e){}
+  return 1}
+async function verkleinern(blatt){let w=blatt.naturalWidth,h=blatt.naturalHeight;const max=1400;const f=Math.min(1,max/Math.max(w,h));w=Math.round(w*f);h=Math.round(h*f);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(blatt,0,0,w,h);const blob=await(new Promise(r=>c.toBlob(r,'image/jpeg',.85)));const b=new Uint8Array(await blob.arrayBuffer());return b.length>220000?verkleinern2(blatt):blob}
+async function verkleinern2(blatt){let w=blatt.naturalWidth,h=blatt.naturalHeight;const max=900;const f=Math.min(1,max/Math.max(w,h));w=Math.round(w*f);h=Math.round(h*f);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(blatt,0,0,w,h);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function fotoBereiten(blob){
+  const o=await orientierung(blob);const src=await loadImg(URL.createObjectURL(blob));
+  let w=src.naturalWidth,h=src.naturalHeight;const q=(o>=5&&o<=8), sw=q?h:w, sh=q?w:h;
+  const f=Math.min(1,1400/Math.max(sw,sh));const dw=Math.round(sw*f), dh=Math.round(sh*f);
+  const c=document.createElement('canvas');c.width=dw;c.height=dh;const x=c.getContext('2d');
+  const r={1:0,2:0,3:180,4:0,5:90,6:90,7:-90,8:-90}[o]||0;
+  x.translate(dw/2,dh/2);x.rotate(r*Math.PI/180);
+  if(o===2||o===4||o===5||o===7)x.scale(-1,1);
+  x.drawImage(src,-dw/2,-dh/2,dw,dh);
+  let out=await new Promise(res=>c.toBlob(res,'image/jpeg',.85));
+  if(out.size>320000){c.width=Math.round(dw*.75);c.height=Math.round(dh*.75);x.setTransform(1,0,0,1,0,0);x.drawImage(src,0,0,c.width,c.height);out=await new Promise(res=>c.toBlob(res,'image/jpeg',.78))}
+  return out}
+function loadImg(url){return new Promise((ok,nein)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>nein(new Error('Bild konnte nicht gelesen werden'));i.src=url})}
+
+/* ---------- Thumbnails laden ---------- */
+async function thumbnail(id,seite='v'){
+  const key=seite+'-'+id;if(fotoUrls.has(key))return fotoUrls.get(key);
+  const blob=await fotoHolen(key);if(!blob)return null;
+  const url=URL.createObjectURL(blob);fotoUrls.set(key,url);return url}
+
+/* ---------- Liste ---------- */
+function filtern(){
+  const q=$('#suche').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return KARTEN.filter(k=>{
+    if(spielFilter!=='Alle'&&k.spiel!==spielFilter)return false;
+    if(weit==='Graded'&&k.art!=='Grad')return false;
+    if(weit==='RAW'&&k.art==='Grad')return false;
+    if(weit.startsWith('sprache:')&&k.sprache!==weit.slice(8))return false;
+    const text=[k.name,k.set,k.nummer,k.spiel,k.sprache,gradText(k),k.id].join(' ').toLowerCase();
+    return q.every(w=>text.includes(w))})}
+function chipsBauen(){
+  const s=['Alle',...SPIELE];
+  $('#spielchips').innerHTML=s.map(x=>`<button class="chip${spielFilter===x?' an':''}" data-spiel="${esc(x)}">${esc(x)}</button>`).join('');
+  const f=[['','Alle'],['RAW','RAW'],['Graded','Graded'],['sprache:Deutsch','Deutsch'],['sprache:Englisch','Englisch'],['sprache:Japanisch','Japanisch']];
+  $('#filterchips').innerHTML=f.map(([v,t])=>`<button class="chip${weit===v?' an':''}" data-weit="${v}">${t}</button>`).join('')}
+function karteHtml(k){
+  const preiszeilen=`
+    <div class="zeile"><span>Markt</span><b>${eur(k.markt)}</b></div>
+    <div class="zeile verkauf"><span>Mein Preis</span><b>${eur(k.verkauf)}</b></div>`;
+  const einkauf=kunde?'' : (k.einkauf!=null?`<div class="zeile"><span>Einkauf</span><b>${eur(k.einkauf)}</b></div>`:'');
+  const sub=[k.set,k.nummer,k.sprache].filter(Boolean).join(' · ');
+  return `<button class="karte" data-id="${esc(k.id)}" aria-label="${esc(k.name)}">
+    <div class="thumb"><span class="keine">🃏</span><span class="badge${k.art==='Grad'?' grad':''}">${esc(begriff(k))}</span></div>
+    <div class="info"><div class="name">${esc(k.name||'Ohne Namen')}</div><div class="sub">${esc(sub)}</div>
+    <div class="preise">${einkauf}${preiszeilen}</div></div></button>
+  <a class="cmlink" href="https://www.cardmarket.com/de" target="_blank" rel="noopener noreferrer" aria-label="Cardmarket (Deutschland) in neuem Tab öffnen">Cardmarket öffnen ↗</a>`}
+function zeichnen(){
+  chipsBauen();
+  const liste=filtern().sort((a,b)=>(b.erstellt||0)-(a.erstellt||0));
+  $('#grid').innerHTML=liste.map(karteHtml).join('');
+  $('#anzahl').textContent=`${liste.length} von ${KARTEN.length} Karten`;
+  const sichtbar=KARTEN.reduce((s,k)=>s+(k.markt||0),0);
+  $('#summe').textContent=`Marktwert gesamt ${eur(sichtbar)}`;
+  $('#leer').hidden=liste.length>0;
+  if(!liste.length){
+    $('#leer').innerHTML=KARTEN.length?`<b>Nichts gefunden</b>Suche oder Filter anpassen.`:`<b>Noch keine Karten</b>Tippe oben rechts auf +, um deine erste Karte anzulegen.`
+  }
+  liste.forEach(k=>{const box=$(`.karte[data-id="${CSS.escape(k.id)}"] .thumb`);if(!box)return;
+    thumbnail(k.id,'v').then(url=>{if(!url)return;const img=new Image();img.src=url;img.alt='';box.prepend(img);const leer=box.querySelector('.keine');if(leer)leer.remove()})})}
+
+/* ---------- Kundenmodus ---------- */
+async function kundenmodusSetzen(an){
+  kunde=an;
+  const b=$('#kunde');b.classList.toggle('aktiv',an);b.classList.toggle('an',!an);b.setAttribute('aria-pressed',String(an));
+  b.textContent=an?'*':'*';
+  b.title=an?'Kundenmodus aktiv – tippen zum Beenden':'Kundenmodus starten';
+  $('#banner').hidden=!an;
+  zeichnen();
+  if($('#detail').classList.contains('offen'))await detailZeichnen($('#detail').dataset.id);
+  if($('#formular').classList.contains('offen'))toast(an?'Kundenmodus ist an – Preise sind im Formular sichtbar':'Kundenmodus aus');
+  try{await einstellungSetzen('kunde',an)}catch(e){}}
+
+/* ---------- Detailansicht ---------- */
+let galerie={karte:null,seite:'v',scale:1,tx:0,ty:0,pts:new Map(),base:null,startDist:0,startScale:1,startMid:null,startTx:0,startTy:0,panning:false};
+async function detailOeffnen(id){const d=$('#detail');d.dataset.id=id;d.classList.add('offen');d.scrollTop=0;document.body.style.overflow='hidden';await detailZeichnen(id)}
+function detailSchliessen(){$('#detail').classList.remove('offen');document.body.style.overflow='';galerie.scale=1}
+async function detailZeichnen(id){
+  const k=KARTEN.find(x=>x.id===id);const d=$('#detail');if(!k){detailSchliessen();return}
+  const einkauf=kunde
+    ?`<div class="prow maskiert"><span>Einkaufspreis</span><b aria-label="verborgen">***</b></div>`
+    :`<div class="prow"><span>Mein Einkaufspreis</span><b>${eur(k.einkauf)}</b></div>`;
+  const link=k.link?`<div class="prow"><span>Cardmarket</span><a href="${esc(sichererLink(k.link))}" target="_blank" rel="noopener noreferrer">Auf Cardmarket öffnen ›</a></div>`:'';
+  const tags=[`<span class="tag">${esc(k.spiel||'–')}</span>`,`<span class="tag">${esc(k.sprache||'–')}</span>`,`<span class="tag${k.art==='Grad'?' grad':''}">${esc(k.art==='Grad'?'Gegradet · '+gradText(k):'RAW · '+(k.zustand||'–'))}</span>`];
+  d.innerHTML=`
+   <div class="kopfleiste"><button class="pill blue" id="dZurueck">‹ Zurück</button><button class="pill" id="dBearbeiten">Bearbeiten</button></div>
+   <div class="galerie" id="galerie" tabindex="0" aria-label="Fotos der Karte">
+     <div class="weg" id="gWeg">Noch kein Foto vorhanden</div>
+     <img id="gImg" alt="Vorderseite" hidden>
+     <div class="seg" role="group" aria-label="Seite wählen"><button data-seite="v" class="an">Vorderseite</button><button data-seite="r">Rückseite</button></div>
+     <div class="zoomhinweis" hidden>Zum Zoomen tippen</div>
+     <img id="gImgR" alt="Rückseite" hidden>
+   </div>
+   <p class="hinweis" style="margin:10px 4px 0;text-align:center">Doppeltippen oder zwei Finger zum Zoomen, gezogen zum Verschieben.</p>
+   <div class="inhalt">
+     <h2>${esc(k.name||'Ohne Namen')}</h2>
+     <div class="tags">${tags.join('')}</div>
+     ${[k.set,k.nummer].filter(Boolean).length?`<p class="hinweis" style="margin:10px 0 0">${esc([k.set,k.nummer].filter(Boolean).join(' · '))}</p>`:''}
+     <div class="gruppe">
+       ${einkauf}
+       <div class="prow"><span>Aktueller Marktwert</span><b>${eur(k.markt)}</b></div>
+       <div class="prow"><span>Mein Verkaufspreis</span><b class="gross">${eur(k.verkauf)}</b></div>
+       ${link}
+     </div>
+     <div class="aktionen"><button class="knopf" id="dBearbeiten2">Bearbeiten</button><button class="knopf rot" id="dLoeschen">Löschen</button></div>
+   </div>`;
+  seiteWechseln('v');
+  $('#dZurueck').onclick=detailSchliessen;
+  $('#dBearbeiten').onclick=()=>{$('#detail').classList.remove('offen');formularOeffnen(k)};
+  $('#dBearbeiten2').onclick=()=>{$('#detail').classList.remove('offen');formularOeffnen(k)};
+  $('#dLoeschen').onclick=async()=>{if(confirm('Diese Karte wirklich löschen?')){await karteLoeschen(k.id);KARTEN=KARTEN.filter(x=>x.id!==k.id);for(const s of ['v','r']){const u=fotoUrls.get(s+'-'+k.id);if(u)URL.revokeObjectURL(u);fotoUrls.delete(s+'-'+k.id)}detailSchliessen();zeichnen();toast('Gelöscht')}};
+  d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>seiteWechseln(b.dataset.seite));
+  galerieBindung();
+}
+function sichererLink(l){try{const u=new URL(l);return u.protocol==='http:'||u.protocol==='https:'?u.href:'#'}catch(e){return '#'}}
+async function seiteWechseln(seite){
+  const k=KARTEN.find(x=>x.id===$('#detail').dataset.id);if(!k)return;
+  galerie.seite=seite;galerie.scale=1;galerie.tx=0;galerie.ty=0;
+  const d=$('#detail');d.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('an',b.dataset.seite===seite));
+  const img=$('#gImg');const weg=$('#gWeg');const zh=$('#detail .zoomhinweis');
+  const url=await thumbnail(k.id,seite);
+  const rev=await thumbnail(k.id,seite==='v'?'r':'v');
+  if(!url){img.hidden=true;weg.hidden=false;weg.textContent=seite==='v'?(rev?'Noch kein Foto der Vorderseite':'Noch kein Foto vorhanden'):'Noch keine Rückseite fotografiert';zh.hidden=true}
+  else{img.src=url;img.alt=seite==='v'?'Vorderseite':'Rückseite';img.hidden=false;weg.hidden=true;zh.hidden=false}
+  img.style.transform='translate(0px,0px) scale(1)';
+}
+function galerieBindung(){
+  const g=$('#galerie'),img=$('#gImg');if(!g)return;
+  const setz=()=>{const max=3;galerie.scale=Math.min(max,Math.max(1,galerie.scale));img.style.transform=`translate(${galerie.tx}px,${galerie.ty}px) scale(${galerie.scale})`};
+  const fix=()=>{const w=g.clientWidth,h=g.clientHeight;const lim=(galerie.scale-1);const mx=lim*w/2,my=lim*h/2;galerie.tx=Math.min(mx,Math.max(-mx,galerie.tx));galerie.ty=Math.min(my,Math.max(-my,galerie.ty));if(galerie.scale<=1){galerie.tx=0;galerie.ty=0}setz()};
+  let lastTap=0,startX=0,startY=0,down=false;
+  g.addEventListener('pointerdown',e=>{galerie.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});g.setPointerCapture(e.pointerId);
+    if(galerie.pts.size===2){const[a,b]=[...galerie.pts.values()];galerie.startDist=Math.hypot(a.x-b.x,a.y-b.y);galerie.startScale=galerie.scale;galerie.startMid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};galerie.startTx=galerie.tx;galerie.startTy=galerie.ty}
+    if(galerie.pts.size===1){down=true;startX=e.clientX;startY=e.clientY}
+    const now=Date.now();if(galerie.pts.size===1){if(now-lastTap<300){const r=g.getBoundingClientRect();const cx=e.clientX-r.left-r.width/2,cy=e.clientY-r.top-r.height/2;if(galerie.scale>1.05){galerie.scale=1;galerie.tx=0;galerie.ty=0}else{galerie.scale=2.4;galerie.tx=-cx*1.4;galerie.ty=-cy*1.4}fix()}lastTap=now}});
+  g.addEventListener('pointermove',e=>{if(!galerie.pts.has(e.pointerId))return;const p=galerie.pts.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;galerie.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(galerie.pts.size===2){const[a,b]=[...galerie.pts.values()];const dist=Math.hypot(a.x-b.x,a.y-b.y);const ns=Math.min(3,Math.max(1,galerie.startScale*dist/galerie.startDist));const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};galerie.scale=ns;galerie.tx=galerie.startTx+(mid.x-galerie.startMid.x);galerie.ty=galerie.startTy+(mid.y-galerie.startMid.y);fix()}
+    else if(down&&galerie.scale>1){e.preventDefault();galerie.tx+=dx;galerie.ty+=dy;fix()}},{passive:false});
+  const up=e=>{galerie.pts.delete(e.pointerId);if(galerie.pts.size<2)galerie.startDist=0;if(galerie.pts.size===0)down=false};
+  g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  g.addEventListener('wheel',e=>{e.preventDefault();galerie.scale=Math.min(3,Math.max(1,galerie.scale*(e.deltaY<0?1.12:.89)));fix()},{passive:false});
+}
+
+/* ---------- Formular ---------- */
+let form={id:null,fotos:{v:null,r:null,loeschen:false},neu:{v:null,r:null}};
+async function formularOeffnen(k){
+  form={id:k?k.id:null,fotos:{v:k?.fotoV||null,r:k?.fotoR||null,loeschen:false},neu:{v:null,r:null}};
+  const f=$('#formular');f.classList.add('offen');f.scrollTop=0;document.body.style.overflow='hidden';
+  const daten=k||{spiel:'Pokémon',sprache:'Deutsch',art:'RAW',zustand:'Near Mint',firma:'PSA',note:'10'};
+  const opt=(arr,sel)=>arr.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+  const z=idx=>`<option value=""${!['NM','EX','GD','LP','PL','PO'].includes(idx)?' selected':''}>–</option>`;
+  f.innerHTML=`
+   <div class="formkopf"><button class="links" id="fAbbrechen">Abbrechen</button><h2>${k?'Karte bearbeiten':'Neue Karte'}</h2><button class="rechts" id="fSpeichern">Fertig</button></div>
+   <form id="kForm" novalidate autocomplete="off">
+     <div class="fotos">
+       <div class="foto" id="fotoV"></div>
+       <div class="foto" id="fotoR"></div>
+     </div>
+     <p class="hinweis" id="fotoHinweis">Foto direkt mit der Kamera aufnehmen oder aus der Mediathek wählen. Fotos bleiben nur auf diesem Gerät.</p>
+     <p class="sektitel">Karte</p>
+     <div class="formgruppe">
+       <div class="frow"><label for="iName">Name</label><input id="iName" name="name" placeholder="z. B. Glurak ex" maxlength="120" value="${esc(daten.name||'')}"></div>
+       <div class="frow"><label for="iSpiel">Spiel</label><select id="iSpiel">${opt(SPIELE,daten.spiel||'Pokémon')}</select></div>
+       <div class="frow"><label for="iSprache">Sprache</label><select id="iSprache">${opt(SPRACHEN,daten.sprache||'Deutsch')}</select></div>
+       <div class="frow"><label for="iSet">Set / Nr.</label><input id="iSet" name="set" placeholder="Set" value="${esc(daten.set||'')}"></div>
+       <div class="frow"><label for="iNr">Nummer</label><input id="iNr" name="nummer" placeholder="z. B. 004/102" value="${esc(daten.nummer||'')}"></div>
+     </div>
+     <p class="sektitel">Zustand / Grading</p>
+     <div class="formgruppe">
+       <div class="frow"><label for="iArt">Art</label><select id="iArt"><option value="RAW"${daten.art!=='Grad'?' selected':''}>RAW</option><option value="Grad"${daten.art==='Grad'?' selected':''}>Gegradet</option></select></div>
+       <div class="frow" id="rowZustand"><label for="iZustand">Zustand</label><select id="iZustand">${opt(ZUSTAENDE,daten.zustand||'Near Mint')}</select></div>
+       <div class="frow" id="rowFirma" hidden><label for="iFirma">Labor</label><select id="iFirma">${opt(FIRMEN,daten.firma||'PSA')}</select></div>
+       <div class="frow" id="rowNote" hidden><label for="iNote">Note</label><select id="iNote">${opt(NOTEN,daten.note||'10')}</select></div>
+     </div>
+     <p class="sektitel">Preise (manuell eintragen)</p>
+     <div class="formgruppe">
+       <div class="frow"><label for="iEinkauf">Einkauf</label><input id="iEinkauf" inputmode="decimal" placeholder="z. B. 45,00 €" value="${fmtEing(daten.einkauf)}"></div>
+       <div class="frow"><label for="iMarkt">Marktwert</label><input id="iMarkt" inputmode="decimal" placeholder="z. B. 120,00 €" value="${fmtEing(daten.markt)}"></div>
+       <div class="frow"><label for="iVerkauf">Verkaufspreis</label><input id="iVerkauf" inputmode="decimal" placeholder="z. B. 150,00 €" value="${fmtEing(daten.verkauf)}"></div>
+       <div class="frow"><label for="iLink">Cardmarket</label><input id="iLink" type="url" inputmode="url" placeholder="https://… (optional)" value="${esc(daten.link||'')}"></div>
+     </div>
+     <div class="werkzeug">${k?`<button type="button" class="knopf rot" id="fLoeschen" style="width:100%">Karte löschen</button>`:''}</div>
+   </form>`;
+  const artWechsel=()=>{const g=$('#iArt').value==='Grad';$('#rowZustand').hidden=g;$('#rowFirma').hidden=!g;$('#rowNote').hidden=!g};
+  $('#iArt').onchange=artWechsel;artWechsel();
+  $('#fAbbrechen').onclick=()=>{formularSchliessen()};
+  $('#fSpeichern').onclick=()=>speichern();
+  fotoFelder.zeichnen();
+  if(k&&$('#fLoeschen'))$('#fLoeschen').onclick=async()=>{if(confirm('Diese Karte wirklich löschen?')){await karteLoeschen(k.id);KARTEN=KARTEN.filter(x=>x.id!==k.id);formularSchliessen();zeichnen();toast('Gelöscht')}};
+}
+function fmtEing(n){return n==null?'':String(n).replace('.',',')}
+function formularSchliessen(){$('#formular').classList.remove('offen');document.body.style.overflow=$('#detail').classList.contains('offen')?'hidden':'';form.neu={v:null,r:null};form.fotos={v:null,r:null,loeschen:false}}
+
+const fotoFelder={seiteZuButton:null,
+  async zeichnen(){
+    for(const s of ['v','r']){
+      const box=$(s==='v'?'#fotoV':'#fotoR');
+      let url=null;
+      if(form.neu[s])url=URL.createObjectURL(form.neu[s]);
+      else if(!form.fotos.loeschen&&form.fotos[s])url=await thumbnail(form.id,s);
+      if(url){box.innerHTML=`<img src="${url}" alt="${s==='v'?'Vorderseite':'Rückseite'}"><div class="wechsel"><button type="button" data-s="${s}" data-a="neu">Neu</button><button type="button" class="rot" data-s="${s}" data-a="weg">Entfernen</button></div>`}
+      else{box.innerHTML=`<button type="button" class="fotoknopf" data-s="${s}" data-a="neu">＋<br>${s==='v'?'Vorderseite':'Rückseite'}<br><small style="font-size:12px;color:#8e8e93">Foto wählen</small></button>`}
+    }
+    $('#formular').querySelectorAll('.foto button[data-a]').forEach(b=>b.onclick=()=>{
+      const s=b.dataset.s;
+      if(b.dataset.a==='neu'){fotoFelder.seiteZuButton=b;fotoFelder.seite=s;$('#fotoDatei').value='';$('#fotoDatei').click()}
+      else{form.neu[s]=null;if(s==='v')form.fotos.v=null;else if(s==='r')form.fotos.r=null;if(s==='r')form.fotos.loeschen=true;fotoFelder.zeichnen()}
+    });
+  }};
+$('#fotoDatei').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;const s=fotoFelder.seite;
+  try{const blob=await fotoBereiten(f);form.neu[s]=blob;fotoFelder.zeichnen();toast('Foto übernommen')}
+  catch(err){toast(err.message||'Foto konnte nicht gelesen werden')}
+});
+
+async function speichern(){
+  const f=$('#kForm');
+  const name=$('#iName').value.trim();
+  if(!name){toast('Bitte einen Namen eingeben');$('#iName').focus();return}
+  let link=$('#iLink').value.trim();
+  if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  if(link){try{new URL(link)}catch(e){toast('Der Cardmarket-Link ist keine gültige Adresse');return}}
+  const art=$('#iArt').value;
+  const k={
+    id:form.id||('k'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
+    name,spiel:$('#iSpiel').value,sprache:$('#iSprache').value,set:$('#iSet').value.trim(),nummer:$('#iNr').value.trim(),
+    art,zustand:art==='Grad'?'':$('#iZustand').value,firma:art==='Grad'?$('#iFirma').value:'',note:art==='Grad'?$('#iNote').value:'',
+    einkauf:zahlLesen($('#iEinkauf').value),markt:zahlLesen($('#iMarkt').value),verkauf:zahlLesen($('#iVerkauf').value),link,
+    erstellt:form.id?(KARTEN.find(x=>x.id===form.id)?.erstellt||Date.now()):Date.now()
+  };
+  try{
+    if(form.neu.v){await fotoSpeichern('v-'+k.id,form.neu.v);k.fotoV=true;const old=fotoUrls.get('v-'+k.id);if(old)URL.revokeObjectURL(old);fotoUrls.delete('v-'+k.id)}
+    if(form.neu.r){await fotoSpeichern('r-'+k.id,form.neu.r);k.fotoR=true;const old=fotoUrls.get('r-'+k.id);if(old)URL.revokeObjectURL(old);fotoUrls.delete('r-'+k.id)}
+    if(form.fotos.loeschen){const d=await db();await anfrage(d.transaction('fotos','readwrite').objectStore('fotos').delete('r-'+k.id));k.fotoR=false;k.fotoV=!!form.fotos.v}
+    if(!form.id&&!k.fotoR)k.fotoR=false;
+    await karteSpeichern(k);
+    const i=KARTEN.findIndex(x=>x.id===k.id);if(i>=0)KARTEN[i]=k;else KARTEN.push(k);
+    formularSchliessen();zeichnen();toast(form.id?'Gespeichert':'Karte angelegt');
+  }catch(err){console.error(err);toast('Speichern fehlgeschlagen: '+(err.message||err))}
+}
+
+/* ---------- Backup ---------- */
+let backupAnsicht='uebersicht';
+function backupOeffnen(stand){
+  const b=$('#backup');b.classList.add('offen');b.scrollTop=0;document.body.style.overflow='hidden';
+  b.innerHTML=`<div class="formkopf"><span class="links"></span><h2>Sichern & Wiederherstellen</h2><button class="rechts" id="bZu">Fertig</button></div>
+   <div class="werkzeug">
+    <p class="hinweis" style="margin:8px 4px 16px">Deine Sammlung liegt nur auf diesem iPhone. Lege regelmäßig eine Sicherungsdatei an und speichere sie z. B. in den Dateien oder in iCloud Drive.</p>
+    <div class="formgruppe">
+      <div class="prow"><span>Karten in der Sammlung</span><b>${KARTEN.length}</b></div>
+      ${stand?`<div class="prow"><span>Letzte Sicherung</span><b>${esc(stand)}</b></div>`:'<div class="prow"><span>Letzte Sicherung</span><b>noch keine</b></div>'}
+    </div>
+    <button class="knopf blau" id="bExport" style="width:100%;margin-bottom:12px">Sicherung erstellen</button>
+    <button class="knopf" id="bImport" style="width:100%">Aus Sicherungsdatei wiederherstellen</button>
+    ${backupAnsicht==='datei'?`<div class="formgruppe" style="margin-top:16px"><div class="prow"><span>Datei ausgewählt</span><b>${esc(backupAnsichtDatei||'')}</b></div></div>
+       <p class="hinweis" style="margin:8px 4px 12px">Wie sollen die Daten dieser Datei übernommen werden?</p>
+       <div class="formgruppe"><div class="prow" style="flex-direction:column;align-items:stretch;gap:10px">
+         <button class="knopf blau" id="bMerge">Zusammenführen (Karten behalten, neue hinzufügen)</button>
+         <button class="knopf rot" id="bErsetzen">Alles ersetzen (aktueller Stand wird gelöscht)</button>
+       </div></div>`:''}
+    <p class="hinweis" id="bStatus" role="status" style="margin-top:14px"></p>
+   </div>`;
+  $('#bZu').onclick=()=>{b.classList.remove('offen');document.body.style.overflow=''};
+  $('#bExport').onclick=backupExport;
+  $('#bImport').onclick=()=>{$('#backupDatei').value='';$('#backupDatei').click()};
+  if(backupAnsicht==='datei'){ $('#bMerge').onclick=()=>backupImport('zusammenfuehren');$('#bErsetzen').onclick=()=>backupImport('ersetzen') }
+}
+let backupAnsichtDatei='';
+function blobZuText(blob){return new Promise((ok,nein)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>nein(r.error);r.readAsDataURL(blob)})}
+function textZuBlob(dataUrl){const [kopf,rest]=dataUrl.split(',');const mime=(kopf.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(rest);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
+async function backupExport(){
+  try{
+    const karten=await alleKarten();const d=await db();
+    const tx=d.transaction('fotos');const ks=await anfrage(tx.objectStore('fotos').getAllKeys());
+    const fotos={};
+    for(const key of ks){const blob=await anfrage(d.transaction('fotos').objectStore('fotos').get(key));if(blob)fotos[key]=await blobZuText(blob)}
+    const data={app:'meine-karten',appName:'Stachellingo',version:1,erstellt:new Date().toISOString(),karten,fotos};
+    const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+    const datei=`meine-karten-sicherung-${new Date().toISOString().slice(0,10)}.json`;
+    await einstellungSetzen('letzteSicherung',new Date().toLocaleString('de-DE'));
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=datei;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    $('#bStatus').textContent='Sicherung wurde erstellt. Wähle im Teilen-Menü „In Dateien sichern“, um die Datei zu behalten (z. B. iCloud Drive).';
+  }catch(e){$('#bStatus').textContent='Sicherung fehlgeschlagen: '+(e.message||e)}}
+$('#backupDatei').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{const text=await file.text();const d=JSON.parse(text);
+    if(d.app!=='meine-karten'||!Array.isArray(d.karten))throw new Error('Diese Datei ist keine Sicherung dieser App.');
+    window.__importDaten=d;backupAnsicht='datei';backupAnsichtDatei=file.name;
+    backupOeffnen(await einstellungHolen('letzteSicherung'));$('#bStatus').textContent='Datei geprüft. Wähle unten, wie übernommen werden soll.';
+  }catch(err){backupAnsicht='uebersicht';backupOeffnen(await einstellungHolen('letzteSicherung'));$('#bStatus').textContent='Datei konnte nicht gelesen werden: '+(err.message||err)} });
+async function backupImport(modus){
+  const d=window.__importDaten;if(!d)return;
+  try{
+    const dbc=await db();const tx=dbc.transaction(['karten','fotos'],'readwrite');const ks=tx.objectStore('karten');const fs=tx.objectStore('fotos');
+    if(modus==='ersetzen'){ks.clear();fs.clear()}
+    let neu=0;for(const k of d.karten){if(modus==='zusammenfuehren'){const ex=await anfrage(ks.get(k.id));if(ex)continue}ks.put(k);neu++}
+    for(const [key,dataUrl] of Object.entries(d.fotos||{})){if(modus==='zusammenfuehren'){const ex=await anfrage(fs.get(key));if(ex)continue}fs.put(textZuBlob(dataUrl),key)}
+    await fertig(tx);
+    for(const u of fotoUrls.values())URL.revokeObjectURL(u);fotoUrls.clear();
+    KARTEN=await alleKarten();zeichnen();$('#backup').classList.remove('offen');document.body.style.overflow='';toast(modus==='ersetzen'?`Sammlung ersetzt (${neu} Karten)`:`${neu} Karten hinzugefügt`);
+  }catch(e){$('#bStatus').textContent='Import fehlgeschlagen: '+(e.message||e)}
+}
+
+/* ---------- Ereignisse ---------- */
+$('#suche').addEventListener('input',zeichnen);
+$('#spielchips').addEventListener('click',e=>{const b=e.target.closest('[data-spiel]');if(!b)return;spielFilter=b.dataset.spiel;zeichnen()});
+$('#filterchips').addEventListener('click',e=>{const b=e.target.closest('[data-weit]');if(!b)return;weit=b.dataset.weit;zeichnen()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.karte');if(b)detailOeffnen(b.dataset.id)});
+$('#neu').onclick=()=>formularOeffnen(null);
+$('#kunde').onclick=()=>kundenmodusSetzen(!kunde);
+$('#sichern').onclick=async()=>{backupAnsicht='uebersicht';backupOeffnen(await einstellungHolen('letzteSicherung'))};
+window.addEventListener('resize',()=>{});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------- Start ---------- */
+(async function start(){
+  try{
+    KARTEN=await alleKarten();
+    const stand=await einstellungHolen('kunde');
+    kunde=false;$('#kunde').classList.toggle('an',true);
+    zeichnen();
+    if(stand===true)await kundenmodusSetzen(true);
+  }catch(e){
+    console.error(e);
+    $('#leer').hidden=false;$('#leer').innerHTML=`<b>Speicher nicht verfügbar</b>Im privaten Modus oder in manchen In-App-Browsern speichert das iPhone nicht. Öffne die Datei in Safari, nicht im privaten Tab.`;
+  }
+})();
+</script>
+</body>
+</html>
